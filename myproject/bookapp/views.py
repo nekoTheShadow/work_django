@@ -1,5 +1,6 @@
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.contrib import messages
 
 from .models import Book
 from .forms import BookForm
@@ -48,3 +49,16 @@ def book_delete(request: HttpRequest, pk: int) -> HttpResponse:
         target.delete()
         return redirect("book_list")
     return render(request, "bookapp/book_confirm_delete.html", {"book": target})
+
+
+def add_message(request: HttpRequest) -> HttpResponse:
+    messages.success(request, "これは成功メッセージです")
+    messages.error(request, "これはエラーメッセージです")
+    messages.info(request, "これは情報メッセージです")
+    messages.warning(request, "これは警告メッセージです")
+    messages.debug(request, "これはデバッグメッセージです")
+    return redirect("display_messages")
+
+
+def show_display(request: HttpRequest) -> HttpResponse:
+    return render(request, "bookapp/show_all_messages.html")
