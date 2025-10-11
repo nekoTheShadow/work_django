@@ -126,3 +126,7 @@ STATIC_URL = "static/"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 MESSAGE_LEVEL = message_constants.DEBUG
+
+STATICFILES_DIRS = [
+    BASE_DIR / "static",
+]
