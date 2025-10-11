@@ -19,7 +19,8 @@
                         "source.fixAll": "explicit",
                         "source.organizeImports": "explicit"
                     },
-                    "python.defaultInterpreterPath": "/usr/local/bin/python"
+                    "python.defaultInterpreterPath": "/usr/local/bin/python",
+                    "python.analysis.extraPaths": ["/workspace/work_django"]
                 }
 
             }

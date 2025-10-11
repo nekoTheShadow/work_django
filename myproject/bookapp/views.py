@@ -1,0 +1,50 @@
+from django.http import HttpRequest, HttpResponse
+from django.shortcuts import get_object_or_404, redirect, render
+
+from .models import Book
+from .forms import BookForm
+
+
+def book_list(request: HttpRequest) -> HttpResponse:
+    books = Book.objects.all()
+    return render(request, "bookapp/book_list.html", {"book_list": books})
+
+
+def book_detail(request: HttpRequest, pk: int) -> HttpResponse:
+    target = get_object_or_404(Book, pk=pk)
+    return render(request, "bookapp/book_detail.html", {"book": target})
+
+
+def book_create(request: HttpRequest) -> HttpResponse:
+    if request.method == "POST":
+        form = BookForm(request.POST)
+        if form.is_valid():
+            form.save()
+            return redirect("book_list")
+    else:
+        form = BookForm()
+    return render(
+        request, "bookapp/book_form.html", {"form": form, "title": "審査登録"}
+    )
+
+
+def book_update(request: HttpRequest, pk: int) -> HttpResponse:  # type: ignore
+    target = get_object_or_404(Book, pk=pk)
+    if request.method == "POST":
+        form = BookForm(request.POST, instance=target)
+        if form.is_valid():
+            form.save()
+            return redirect("book_list")
+    else:
+        form = BookForm(instance=target)
+        return render(
+            request, "bookapp/book_form.html", {"form": form, "title": "書籍編集"}
+        )
+
+
+def book_delete(request: HttpRequest, pk: int) -> HttpResponse:
+    target = get_object_or_404(Book, pk=pk)
+    if request.method == "POST":
+        target.delete()
+        return redirect("book_list")
+    return render(request, "bookapp/book_confirm_delete.html", {"book": target})
