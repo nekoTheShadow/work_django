@@ -1,3 +1,5 @@
+import os
+from django.conf import settings
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
@@ -34,6 +36,8 @@ def book_update(request: HttpRequest, pk: int) -> HttpResponse:  # type: ignore
     target = get_object_or_404(Book, pk=pk)
     if request.method == "POST":
         form = BookForm(request.POST, request.FILES, instance=target)
+        if "cover-image-clear" in request.POST:
+            cover_image_delete(target)
         if form.is_valid():
             form.save()
             messages.success(request, "書籍が正常に更新されました")
@@ -48,6 +52,7 @@ def book_update(request: HttpRequest, pk: int) -> HttpResponse:  # type: ignore
 def book_delete(request: HttpRequest, pk: int) -> HttpResponse:
     target = get_object_or_404(Book, pk=pk)
     if request.method == "POST":
+        cover_image_delete(target)
         target.delete()
         messages.success(request, "書籍が正常に削除されました")
         return redirect("book_list")
@@ -65,3 +70,10 @@ def add_message(request: HttpRequest) -> HttpResponse:
 
 def show_display(request: HttpRequest) -> HttpResponse:
     return render(request, "bookapp/show_all_messages.html")
+
+
+def cover_image_delete(target: Book):
+    if target.cover_image:
+        image_path = os.path.join(settings.MEDIA_ROOT, target.cover_image.path)
+        if os.path.exists(image_path):
+            os.remove(image_path)
