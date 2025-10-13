@@ -28,6 +28,7 @@ urlpatterns = [
     path("exe01/", include("helloapp.urls")),
     path("exe02/", include("bookapp.urls")),
     path("exe03/", include("todoapp.urls")),
+    path("exe04/", include("educationapp.urls")),
     path("menu/", views.MenuPageView.as_view(), name="menu"),
     path("", LoginView.as_view(template_name="login.html"), name="login"),
     path("logout/", LogoutView.as_view(), name="logout"),
