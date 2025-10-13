@@ -1,10 +1,10 @@
+from typing import Any
 from django.forms import BaseModelForm
 from django.http import HttpRequest, HttpResponse
 from django.urls import reverse_lazy
 from django.contrib.messages.views import SuccessMessageMixin
 from django.views import View
-from matplotlib.axes import Axes
-from matplotlib.figure import Figure
+from django.contrib.auth.mixins import LoginRequiredMixin
 
 from .forms import TodoForm
 from . import models
@@ -21,13 +21,13 @@ import io
 import base64
 import matplotlib
 
-matplotlib.use("Agg")  # この行を追加（重要：plt をインポートする前に設定）
-import matplotlib.pyplot as plt  # グラフ描画ライブラリ
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 from django.shortcuts import render
 from django.views import View
 
 
-class TodoListView(ListView):
+class TodoListView(LoginRequiredMixin, ListView):
     model = models.Todo
     template_name = "todoapp/todo_list.html"
     context_object_name = "todos"
@@ -70,7 +70,7 @@ class TodoDeleteView(SuccessMessageMixin, DeleteView):
 class TodoAnalyticsView(View):
     template_name = "todoapp/todo_analytics.html"
 
-    def get(self, request, *args, **kwargs):  # type: ignore
+    def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
         fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12, 5))  # type: ignore
 
         stats = models.Todo.get_completion_status()
@@ -101,7 +101,7 @@ class TodoAnalyticsView(View):
         buffer.close()
 
         graph = base64.b64encode(image_png).decode("utf-8")
-        context = {  # type: ignore
+        context: dict[str, Any] = {
             "stats": stats,
             "graph": graph,
         }
