@@ -1,6 +1,8 @@
 from django.forms import BaseModelForm
 from django.http import HttpResponse
 from django.urls import reverse_lazy
+
+from .forms import TodoForm
 from . import models
 from django.views.generic import (
     ListView,
@@ -26,15 +28,15 @@ class TodoDetailView(DetailView):
 class TodoCreateView(CreateView):
     model = models.Todo
     template_name = "todoapp/todo_create.html"
-    fields = ["title", "memo", "completed"]
     success_url = reverse_lazy("todo_list")
+    form_class = TodoForm
 
 
 class TodoUpdateView(UpdateView):
     model = models.Todo
     template_name = "todoapp/todo_update.html"
-    fields = ["title", "memo", "completed"]
     success_url = reverse_lazy("todo_list")
+    form_class = TodoForm
 
     def form_valid(self, form: BaseModelForm) -> HttpResponse:
         todo: models.Todo = form.save()
