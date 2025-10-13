@@ -1,7 +1,7 @@
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, render
 
-from .models import Student
+from .models import Student, SchoolClass
 
 
 def get_all_student(request: HttpRequest) -> HttpResponse:
@@ -35,3 +35,40 @@ def filter_student(request: HttpRequest) -> HttpResponse:
         except ValueError:
             pass
     return render(request, "educationapp/student_list.html", {"students": students})
+
+
+def student_with_profile_list(request: HttpRequest) -> HttpResponse:
+    students_with_profiles = Student.objects.select_related("profile")
+    return render(
+        request,
+        "educationapp/student_with_profile_list.html",
+        {"students_with_profiles": students_with_profiles},
+    )
+
+
+def class_students(request: HttpRequest) -> HttpResponse:
+    classes = SchoolClass.objects.all()
+    selected_class_id = request.GET.get("class_id")
+    if selected_class_id:
+        selected_class = SchoolClass.objects.get(id=selected_class_id)
+        students = selected_class.students.all()  # type: ignore
+    else:
+        selected_class = None
+        students = None
+    return render(
+        request,
+        "educationapp/class_students.html",
+        {
+            "classes": classes,
+            "students": students,
+            "selected_class": selected_class,
+        },
+    )
+
+
+def students_with_courses(request: HttpRequest) -> HttpResponse:
+    students = Student.objects.prefetch_related("courses")
+
+    return render(
+        request, "educationapp/student_list_with_courses.html", {"students": students}
+    )

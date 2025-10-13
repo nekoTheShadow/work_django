@@ -12,4 +12,15 @@ urlpatterns = [
     path("student_list/", views.get_all_student, name="student_list"),
     path("student/<int:id>", views.get_student_by_id, name="student_detail"),
     path("students", views.filter_student, name="students_where"),
+    path(
+        "students_with_profiles/",
+        views.student_with_profile_list,
+        name="student_join_profile",
+    ),
+    path("class_students/", views.class_students, name="students_by_class"),
+    path(
+        "students_with_courses/",
+        views.students_with_courses,
+        name="student_join_table_courses",
+    ),
 ]
