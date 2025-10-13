@@ -20,7 +20,7 @@
                         "source.organizeImports": "explicit"
                     },
                     "python.defaultInterpreterPath": "/usr/local/bin/python",
-                    "python.analysis.extraPaths": ["/workspace/work_django"]
+                    "python.analysis.extraPaths": ["/workspace/work_django/myproject"]
                 }
 
             }
