@@ -3,21 +3,26 @@ from django.conf import settings
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.contrib import messages
+from django.contrib.auth.decorators import login_required, permission_required
 
 from .models import Book
 from .forms import BookForm
 
 
+@login_required
 def book_list(request: HttpRequest) -> HttpResponse:
     books = Book.objects.all()
     return render(request, "bookapp/book_list.html", {"book_list": books})
 
 
+@login_required
 def book_detail(request: HttpRequest, pk: int) -> HttpResponse:
     target = get_object_or_404(Book, pk=pk)
     return render(request, "bookapp/book_detail.html", {"book": target})
 
 
+@login_required
+@permission_required("bookapp.add_book", raise_exception=True)
 def book_create(request: HttpRequest) -> HttpResponse:
     if request.method == "POST":
         form = BookForm(request.POST, request.FILES)
@@ -32,6 +37,8 @@ def book_create(request: HttpRequest) -> HttpResponse:
     )
 
 
+@login_required
+@permission_required("bookapp.change_book", raise_exception=True)
 def book_update(request: HttpRequest, pk: int) -> HttpResponse:  # type: ignore
     target = get_object_or_404(Book, pk=pk)
     if request.method == "POST":
@@ -49,6 +56,8 @@ def book_update(request: HttpRequest, pk: int) -> HttpResponse:  # type: ignore
         )
 
 
+@login_required
+@permission_required("bookapp.delete_book", raise_exception=True)
 def book_delete(request: HttpRequest, pk: int) -> HttpResponse:
     target = get_object_or_404(Book, pk=pk)
     if request.method == "POST":

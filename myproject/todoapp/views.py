@@ -4,7 +4,7 @@ from django.http import HttpRequest, HttpResponse
 from django.urls import reverse_lazy
 from django.contrib.messages.views import SuccessMessageMixin
 from django.views import View
-from django.contrib.auth.mixins import LoginRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 
 from .forms import TodoForm
 from . import models
@@ -33,26 +33,32 @@ class TodoListView(LoginRequiredMixin, ListView):
     context_object_name = "todos"
 
 
-class TodoDetailView(DetailView):
+class TodoDetailView(LoginRequiredMixin, DetailView):
     model = models.Todo
     template_name = "todoapp/todo_detail.html"
     context_object_name = "todo"
 
 
-class TodoCreateView(SuccessMessageMixin, CreateView):
+class TodoCreateView(
+    SuccessMessageMixin, LoginRequiredMixin, PermissionRequiredMixin, CreateView
+):
     model = models.Todo
     template_name = "todoapp/todo_create.html"
     success_url = reverse_lazy("todo_list")
     form_class = TodoForm
     success_message = "TODOが「登録」されました"
+    permission_required = "todoapp.add_todo"
 
 
-class TodoUpdateView(SuccessMessageMixin, UpdateView):
+class TodoUpdateView(
+    SuccessMessageMixin, LoginRequiredMixin, PermissionRequiredMixin, UpdateView
+):
     model = models.Todo
     template_name = "todoapp/todo_update.html"
     success_url = reverse_lazy("todo_list")
     form_class = TodoForm
     success_message = "TODOが「更新」されました"
+    permission_required = "todoapp.change_todo"
 
     def form_valid(self, form: BaseModelForm) -> HttpResponse:  # type: ignore[override]
         todo: models.Todo = form.save()
@@ -60,14 +66,17 @@ class TodoUpdateView(SuccessMessageMixin, UpdateView):
         return super().form_valid(form)
 
 
-class TodoDeleteView(SuccessMessageMixin, DeleteView):
+class TodoDeleteView(
+    SuccessMessageMixin, LoginRequiredMixin, PermissionRequiredMixin, DeleteView
+):
     model = models.Todo
     template_name = "todoapp/todo_confirm_delete.html"
     success_url = reverse_lazy("todo_list")
     success_message = "TODOが「削除」されました"
+    permission_required = "todoapp.delete_todo"
 
 
-class TodoAnalyticsView(View):
+class TodoAnalyticsView(View, LoginRequiredMixin):
     template_name = "todoapp/todo_analytics.html"
 
     def get(self, request: HttpRequest, *args: Any, **kwargs: Any) -> HttpResponse:
