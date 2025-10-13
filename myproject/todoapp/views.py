@@ -29,6 +29,7 @@ from django.views import View
 
 class TodoListView(LoginRequiredMixin, ListView):
     model = models.Todo
+    paginate_by = 2
     template_name = "todoapp/todo_list.html"
     context_object_name = "todos"
 
