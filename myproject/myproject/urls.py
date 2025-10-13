@@ -26,5 +26,6 @@ urlpatterns = [
     path("admin/", admin.site.urls),
     path("exe01/", include("helloapp.urls")),
     path("exe02/", include("bookapp.urls")),
+    path("exe03/", include("todoapp.urls")),
     path("menu/", views.MenuPageView.as_view(), name="menu"),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
